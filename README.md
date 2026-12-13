@@ -130,6 +130,7 @@ Ensure you have the following installed:
 
 - **Java Development Kit (JDK)**: Version 25 or higher
 - **Apache Maven**: Version 3.6 or higher
+- **Node.js**: Version 20 or higher, to build the React frontend
 - **MongoDB**: Version 4.4 or higher (local or cloud instance)
 - **Git**: For version control
 - **Google Maps API Key**: With the Directions API enabled
@@ -144,15 +145,27 @@ git clone <repository-url>
 cd Project
 ```
 
-### 2. Install Dependencies
+### 2. Build the Frontend
+
+The React app in `frontend/` builds straight into `src/main/resources/static/`, which
+Spring Boot serves. That folder is build output and is not committed, so build it first:
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+```
+
+### 3. Build the Backend
 
 ```bash
 mvn clean install
 ```
 
-### 3. Prepare Car Mileage Data
+### 4. Car Mileage Data
 
-Ensure `src/main/resources/static/cars_mileage.csv` exists with the following format:
+`src/main/resources/data/cars_mileage.csv` lists the car models drivers can pick, in this format:
 
 ```csv
 model,mileage_kmpl
@@ -161,7 +174,7 @@ Maruti Swift,20
 Honda City,16
 ```
 
-The model name must match exactly (case-insensitive) what the app sends when a ride is created.
+The frontend loads this list from `GET /rides/models`, so adding a row here adds a car to the app.
 
 ## Configuration
 
@@ -212,7 +225,49 @@ java -jar target/Project-0.0.1-SNAPSHOT.jar
 3. Locate main application class
 4. Run the application
 
-Expected response: `Main`
+Open http://localhost:8080 for the app (run `npm run build` in `frontend/` first).
+
+### Frontend Development
+
+For hot reload while working on the UI, run the backend on :8080, then:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. Vite forwards `/auth` and `/rides` calls to the backend.
+
+## Frontend
+
+React 19 + TypeScript, built with Vite. No CSS framework: the design tokens and styles are in
+`frontend/src/styles/`.
+
+| Route        | Page                                                                    |
+| ------------ | ----------------------------------------------------------------------- |
+| `/login`     | Sign in                                                                 |
+| `/register`  | Create an account                                                       |
+| `/verify`    | Enter the emailed OTP, or request a new one                             |
+| `/`          | Find a ride: pick points on the map, see matches, join                  |
+| `/offer`     | Offer a ride: route, number of people, car model                        |
+| `/my-rides`  | Every ride you've offered or joined                                     |
+| `/ride/:id`  | One ride: live seats while open, the fare split once complete           |
+| `/account`   | Profile, sign out, delete account                                       |
+
+`AppController` forwards each of these paths to `index.html`, so reloading a page works. Add new
+routes in both places (and to `SecurityConfig`).
+
+- **Maps**: Leaflet with OpenStreetMap tiles, shown in greyscale to match the UI.
+- **Place names**: OpenStreetMap's Nominatim service, limited to 1 request per second and cached in the browser, as its usage policy requires.
+- **Theme**: follows the device's light or dark setting; the toggle in the top bar overrides it.
+- **Photos**: real photographs from Wikimedia Commons, in `frontend/public/photos/`. Each is credited where it appears:
+
+| File                   | Photo                               | Author             | Licence      |
+| ---------------------- | ----------------------------------- | ------------------ | ------------ |
+| `underpass-night.jpg`  | Mekhri Circle underpass, Bengaluru  | Prateek Karandikar | CC BY-SA 3.0 |
+| `expressway-night.jpg` | Ahmedabad–Vadodara Expressway       | Ridham Nagralawala | CC0          |
+| `signal-dusk.jpg`      | Egipura signal, Bengaluru           | psubhashish        | CC BY-SA 3.0 |
+| `expressway-day.jpg`   | Samruddhi Expressway, Maharashtra   | Amitbalani         | CC0          |
 
 ## API Documentation
 
@@ -339,6 +394,22 @@ Authorization: Bearer <jwt_token>
 | tolatitude      | double  | Yes      | Destination latitude              |
 | tolongitude     | double  | Yes      | Destination longitude             |
 | model           | string  | Yes      | Car model from CSV                |
+
+#### Car Models
+
+```http
+GET /rides/models
+```
+
+Returns `{ "models": [...], "maxPassengers": 5 }`, the car models from `cars_mileage.csv` and the ride size limit.
+
+#### Ride Members
+
+```http
+GET /rides/members?rideId=<id>
+```
+
+The people in a ride, in join order (the first is the driver): `userId`, `username`, `role`, and `you`. Members only.
 
 #### Find Available Rides
 
@@ -527,7 +598,7 @@ src/main/java/com/example/Project/
 ├── controller/
 │   ├── AuthController.java          # Authentication endpoints
 │   ├── RideController.java          # Ride management endpoints
-│   └── AppController.java           # Health check endpoint
+│   └── AppController.java           # Serves the React app for its page routes
 ├── models/
 │   ├── User.java                    # User entity model
 │   ├── Ride.java                    # Ride entity model
@@ -551,8 +622,18 @@ src/main/java/com/example/Project/
 │   └── JwtAuthenticationFilter.java # JWT request filter
 └── resources/
     ├── application.properties       # Application configuration
-    └── static/
-        └── cars_mileage.csv         # Car fuel efficiency data
+    ├── data/
+    │   └── cars_mileage.csv         # Car fuel efficiency data
+    └── static/                      # React build output (npm run build), not committed
+
+frontend/
+├── public/photos/                   # Wikimedia Commons photographs
+└── src/
+    ├── App.tsx                      # Routes
+    ├── components/                  # Window, rows, maps, top bar
+    ├── lib/                         # API client, auth, theme, place lookup
+    ├── pages/                       # One file per screen
+    └── styles/                      # Tokens, components, layout
 ```
 
 </div>

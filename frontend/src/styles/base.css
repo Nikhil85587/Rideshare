@@ -1,0 +1,93 @@
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #f6f6f4;
+  --surface: #fbfbf9;
+  --surface-sunk: #efefec;
+  --ink: #0b0b0b;
+  --ink-soft: #4a4a45;
+  --ink-dim: #7c7c76;
+  --line: #0b0b0b24;
+  --line-strong: #0b0b0b47;
+  --danger: #b8432b;
+  --shadow: 0 1px 0 #ffffff inset, 0 24px 48px -28px #0b0b0b40;
+
+  --font-body: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  --radius: 12px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e0e0d;
+  --surface: #151514;
+  --surface-sunk: #0a0a09;
+  --ink: #f1f1ee;
+  --ink-soft: #b6b6af;
+  --ink-dim: #8d8d86;
+  --line: #f1f1ee29;
+  --line-strong: #f1f1ee4d;
+  --danger: #e2735c;
+  --shadow: 0 1px 0 #ffffff0d inset, 0 30px 60px -30px #000000cc;
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color .3s var(--ease), color .3s var(--ease);
+}
+
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--ink); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+:focus-visible { outline: 1.5px solid var(--ink); outline-offset: 2px; }
+
+::selection { background: var(--ink); color: var(--bg); }
+
+img { display: block; max-width: 100%; }
+
+/* ---------- Type helpers ---------- */
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.dim { color: var(--ink-dim); }
+.soft { color: var(--ink-soft); }
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -.005em;
+  line-height: .9;
+  margin: 0;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

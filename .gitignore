@@ -35,3 +35,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### React build output (npm run build in frontend/) ###
+src/main/resources/static/

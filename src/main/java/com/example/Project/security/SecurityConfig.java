@@ -1,5 +1,6 @@
 package com.example.Project.security;
 
+import com.example.Project.controller.AppController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,8 +35,10 @@ public class SecurityConfig {
                                 "/auth/login",
                                 "/auth/deleteaccount"
                         ).permitAll()
-                        // Static pages and assets: each page checks for a token in its own script
-                        .requestMatchers("/", "/error", "/favicon.ico", "/css/**", "/*.html").permitAll()
+                        // The React app: its page routes, build assets and photos.
+                        // Pages check for a token themselves; the data they load needs one.
+                        .requestMatchers(AppController.SPA_ROUTES).permitAll()
+                        .requestMatchers("/index.html", "/assets/**", "/photos/**", "/favicon.svg", "/error").permitAll()
                         // Everything else (/rides/**, /auth/getdetailes, ...) needs a valid JWT
                         .anyRequest().authenticated()
                 )

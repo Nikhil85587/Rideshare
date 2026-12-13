@@ -60,6 +60,40 @@ public class RideController {
         return ResponseEntity.ok(r);
     }
 
+    /** Car models the fare calculation knows (from data/cars_mileage.csv), plus the ride size limit. */
+    @GetMapping("/models")
+    public ResponseEntity<?> getModels() {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("models", modelsMileageService.modelNames());
+        body.put("maxPassengers", maxPassengers);
+        return ResponseEntity.ok(body);
+    }
+
+    /** People in a ride, in join order: the first is the driver. Only visible to members. */
+    @GetMapping("/members")
+    public ResponseEntity<?> getMembers(@RequestParam String rideId) {
+        String userId = currentUserId();
+        Ride r = rideRepository.findRideById(rideId).orElse(null);
+        if (r == null) {
+            return ResponseEntity.badRequest().body("Ride not found");
+        }
+        if (!r.getUsers().contains(userId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("User not in this ride. Access denied");
+        }
+        List<Map<String, Object>> members = new ArrayList<>();
+        for (int i = 0; i < r.getUsers().size(); i++) {
+            String id = r.getUsers().get(i);
+            User u = userRepository.findById(id).orElse(null);
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("userId", id);
+            m.put("username", u != null ? u.getUsername() : null);
+            m.put("role", i == 0 ? "driver" : "passenger");
+            m.put("you", id.equals(userId));
+            members.add(m);
+        }
+        return ResponseEntity.ok(members);
+    }
+
     @PostMapping("/")
     public ResponseEntity<?> CreateRide(@RequestParam int totalPassengers, @RequestParam double fromlatitude, @RequestParam double fromlongitude, @RequestParam double tolatitude, @RequestParam double tolongitude, @RequestParam String model) {
         String userId = currentUserId();
