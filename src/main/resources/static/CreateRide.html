@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Create Ride</title>
+    <link rel="stylesheet" href="css/createRide.css" />
+</head>
+<body>
+<div class="app">
+    <main class="content">
+        <header class="content__header">
+            <div>
+                <h1>Create Ride</h1>
+            </div>
+        </header>
+
+        <section class="card">
+            <form id="createRideForm">
+                <div class="form-grid form-grid--2col">
+
+                    <div class="form-field">
+                        <label for="totalPassengers">Total Passengers</label>
+                        <input
+                                id="totalPassengers"
+                                name="totalPassengers"
+                                type="number"
+                                min="2"
+                                max="5"
+                                required
+                                placeholder="Total passengers you want to accommodate (Including you)"
+                        />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="model">Car Model</label>
+                        <select id="model" name="model" required>
+                            <option value="">Select your car model</option>
+                            <option value="Maruti Alto">Maruti Alto</option>
+                            <option value="Maruti WagonR">Maruti WagonR</option>
+                            <option value="Maruti Swift">Maruti Swift</option>
+                            <option value="Maruti Dzire">Maruti Dzire</option>
+                            <option value="Maruti Baleno">Maruti Baleno</option>
+                            <option value="Hyundai i20">Hyundai i20</option>
+                            <option value="Hyundai Verna">Hyundai Verna</option>
+                            <option value="Hyundai Creta">Hyundai Creta</option>
+                            <option value="Kia Seltos">Kia Seltos</option>
+                            <option value="Tata Tiago">Tata Tiago</option>
+                            <option value="Tata Punch">Tata Punch</option>
+                            <option value="Toyota Innova Crysta">Toyota Innova Crysta</option>
+                            <option value="Toyota Fortuner">Toyota Fortuner</option>
+                            <option value="Mahindra Thar">Mahindra Thar</option>
+                            <option value="Mahindra XUV700">Mahindra XUV700</option>
+                            <option value="Tata Nexon">Tata Nexon</option>
+                            <option value="MG Hector">MG Hector</option>
+                            <option value="Maruti Brezza">Maruti Brezza</option>
+                            <option value="Honda City">Honda City</option>
+                            <option value="Skoda Slavia">Skoda Slavia</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="fromlatitude">From Latitude</label>
+                        <input
+                                id="fromlatitude"
+                                name="fromlatitude"
+                                type="number"
+                                step="0.000001"
+                                required
+                                placeholder="e.g. 12.971599"
+                        />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="fromlongitude">From Longitude</label>
+                        <input
+                                id="fromlongitude"
+                                name="fromlongitude"
+                                type="number"
+                                step="0.000001"
+                                required
+                                placeholder="e.g. 77.594566"
+                        />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="tolatitude">To Latitude</label>
+                        <input
+                                id="tolatitude"
+                                name="tolatitude"
+                                type="number"
+                                step="0.000001"
+                                required
+                                placeholder="e.g. 13.082680"
+                        />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="tolongitude">To Longitude</label>
+                        <input
+                                id="tolongitude"
+                                name="tolongitude"
+                                type="number"
+                                step="0.000001"
+                                required
+                                placeholder="e.g. 80.270718"
+                        />
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Create Ride</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="page-logout">
+            <button class="back-btn" onclick="window.location.href='index.html'">BACK</button>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('createRideForm');
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const totalPassengers = document.getElementById('totalPassengers').value;
+            const model           = document.getElementById('model').value;
+            const fromlatitude    = document.getElementById('fromlatitude').value;
+            const fromlongitude   = document.getElementById('fromlongitude').value;
+            const tolatitude      = document.getElementById('tolatitude').value;
+            const tolongitude     = document.getElementById('tolongitude').value;
+
+            if (!model) {
+                alert('Please select a car model.');
+                return;
+            }
+
+            const body = new URLSearchParams();
+            body.append('totalPassengers', totalPassengers);
+            body.append('model', model);
+            body.append('fromlatitude', fromlatitude);
+            body.append('fromlongitude', fromlongitude);
+            body.append('tolatitude', tolatitude);
+            body.append('tolongitude', tolongitude);
+
+            const token = sessionStorage.getItem('jwtToken');
+
+            if (!token) {
+                alert('You are not logged in. Please log in first.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                const response = await fetch('/rides/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: body.toString()
+                });
+
+                if (response.ok) {
+                    const ride = await response.json();
+                    console.log('Ride from backend:', ride);
+
+                    const rideId = ride.id;
+                    if (rideId) {
+                        sessionStorage.setItem('currentRideId', rideId);
+                    }
+
+                    alert('Ride created successfully!');
+                    window.location.href = 'rideStatus.html';
+                } else {
+                    const errorText = await response.text();
+                    alert(errorText || 'Failed to create ride. Please check your inputs.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Something went wrong while creating the ride. Please try again.');
+            }
+        });
+    });
+</script>
+</body>
+</html>

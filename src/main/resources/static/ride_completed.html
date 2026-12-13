@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ride Completed</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+        .completion-header {
+            text-align: center;
+            padding: 32px 0;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 32px;
+        }
+
+        .completion-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #5eb3d4 0%, #4a9dbf 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 48px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(94, 179, 212, 0.3);
+        }
+
+        .completion-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .completion-subtitle {
+            font-size: 15px;
+            color: var(--gray-500);
+        }
+
+        .ride-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .info-item {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d4ebf3 100%);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(94, 179, 212, 0.2);
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #4a7c8f;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-size: 16px;
+            color: #2a5f73;
+            font-weight: 600;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            padding: 16px;
+            background-color: #f9fafb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .location-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .location-icon.pickup {
+            background-color: #d4ebf3;
+            color: #2a5f73;
+        }
+
+        .location-icon.drop {
+            background-color: #c2e4ee;
+            color: #2a5f73;
+        }
+
+        .location-details {
+            flex: 1;
+        }
+
+        .location-label {
+            font-size: 12px;
+            color: var(--gray-500);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .location-address {
+            font-size: 14px;
+            color: #111827;
+            font-weight: 500;
+        }
+
+        .fare-breakdown {
+            background-color: #ffffff;
+            border: 1px solid rgba(94, 179, 212, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .fare-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2a5f73;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(94, 179, 212, 0.2);
+        }
+
+        .fare-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #2a5f73;
+            border-top: 2px solid #5eb3d4;
+            margin-top: 12px;
+        }
+
+        .fare-total-label {
+            font-size: 16px;
+        }
+
+        .fare-total-value {
+            font-size: 20px;
+        }
+
+        .home-button-container {
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .btn-home {
+            padding: 14px 48px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: linear-gradient(135deg, #5eb3d4 0%, #4a9dbf 100%);
+            color: var(--white);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(94, 179, 212, 0.3);
+        }
+
+        .btn-home:hover {
+            background: linear-gradient(135deg, #4a9dbf 0%, #3a8aaa 100%);
+            box-shadow: 0 6px 20px rgba(94, 179, 212, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-home:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        @media (max-width: 900px) {
+            .ride-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .completion-title {
+                font-size: 24px;
+            }
+
+            .fare-total {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="sidebar__top">
+            <div class="avatar"><span>P</span></div>
+            <button class="nav__item nav__item--active">Rides</button>
+        </div>
+        <button class="logout-btn" id="logoutBtn">LOGOUT</button>
+    </aside>
+
+    <main class="content">
+        <div class="completion-header">
+            <div class="completion-icon">✓</div>
+            <h1 class="completion-title">Ride Completed!</h1>
+            <p class="completion-subtitle">Thank you for riding with us</p>
+        </div>
+
+        <section class="card">
+            <h2 class="section-title">Ride Details</h2>
+            <div style="margin-top: 20px; margin-bottom: 24px;">
+                <div class="location-item">
+                    <div class="location-icon pickup">📍</div>
+                    <div class="location-details">
+                        <div class="location-label">PICKUP LOCATION</div>
+                        <div class="location-address" id="pickup-coords">
+                            Lat: — , Long: —
+                        </div>
+                    </div>
+                </div>
+
+                <div class="location-item">
+                    <div class="location-icon drop">🏁</div>
+                    <div class="location-details">
+                        <div class="location-label">DROP LOCATION</div>
+                        <div class="location-address" id="drop-coords">
+                            Lat: — , Long: —
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ride-info-grid">
+                <div class="info-item">
+                    <div class="info-label">RIDE ID</div>
+                    <div class="info-value" id="ride-id">—</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">STATUS</div>
+                    <div class="info-value" id="ride-status">—</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">TOTAL PASSENGERS</div>
+                    <div class="info-value" id="ride-total-passengers">—</div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">CURRENT PASSENGERS</div>
+                    <div class="info-value" id="ride-current-passengers">—</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="fare-breakdown">
+                <h2 class="fare-title">Fare</h2>
+
+                <p id="fare-info" style="font-size: 14px; color: var(--gray-500); margin-bottom: 8px;">
+                    Fetching fare details…
+                </p>
+
+                <div id="fare-breakdown-list" style="font-size: 14px; margin-bottom: 8px;"></div>
+
+                <div class="fare-total">
+                    <span class="fare-total-label">Your Share</span>
+                    <span class="fare-total-value" id="fare-total-amount">—</span>
+                </div>
+            </div>
+
+            <div class="home-button-container">
+                <button class="btn-home" id="homeBtn">
+                    Home
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = sessionStorage.getItem('jwtToken');
+        if (!token) {
+            alert('Please login first.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const rideId = sessionStorage.getItem('currentRideId');
+
+        if (!rideId) {
+            alert('No completed ride found in session.');
+            window.location.href = 'index.html';
+            return;
+        }
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            });
+        }
+
+        const homeBtn = document.getElementById('homeBtn');
+        if (homeBtn) {
+            homeBtn.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+        }
+
+        loadRideDetails(token, rideId);
+        loadRideCost(token, rideId);
+    });
+
+    async function loadRideDetails(token, rideId) {
+        try {
+            const params = new URLSearchParams({ rideId });
+
+            const response = await fetch(`/rides/?${params.toString()}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            const rawText = await response.text();
+            console.log('GET /rides →', response.status, rawText);
+
+            if (!response.ok) {
+                console.error('Failed to fetch ride:', rawText);
+                return;
+            }
+
+            const ride = rawText ? JSON.parse(rawText) : null;
+            if (!ride) return;
+
+            updateRideUI(ride);
+        } catch (err) {
+            console.error('Error fetching ride details:', err);
+        }
+    }
+
+    function updateRideUI(ride) {
+        const fromLoc = Array.isArray(ride.from) && ride.from.length > 0 ? ride.from[0] : null;
+        const toLoc   = Array.isArray(ride.to)   && ride.to.length > 0   ? ride.to[0]   : null;
+
+        const pickupEl = document.getElementById('pickup-coords');
+        const dropEl   = document.getElementById('drop-coords');
+
+        if (pickupEl) {
+            pickupEl.textContent = fromLoc
+                ? `Lat: ${fromLoc.latitude}, Long: ${fromLoc.longitude}`
+                : 'Lat: — , Long: —';
+        }
+
+        if (dropEl) {
+            dropEl.textContent = toLoc
+                ? `Lat: ${toLoc.latitude}, Long: ${toLoc.longitude}`
+                : 'Lat: — , Long: —';
+        }
+
+        const totalPassengers = ride.totalPassengers || 0;
+        const currentPassengers = Array.isArray(ride.users) ? ride.users.length : 0;
+        const statusRaw = (ride.status || '').toString();
+        const statusUpper = statusRaw.toUpperCase();
+        const prettyStatus =
+            statusUpper === 'COMPLETED' ? 'Completed' :
+                statusUpper === 'ONGOING'   ? 'Ongoing'   :
+                    statusRaw || '—';
+
+        const rideIdEl = document.getElementById('ride-id');
+        const statusEl = document.getElementById('ride-status');
+        const totalEl  = document.getElementById('ride-total-passengers');
+        const currentEl= document.getElementById('ride-current-passengers');
+
+        if (rideIdEl)  rideIdEl.textContent  = ride.id || ride._id || '—';
+        if (statusEl)  statusEl.textContent  = prettyStatus;
+        if (totalEl)   totalEl.textContent   = totalPassengers;
+        if (currentEl) currentEl.textContent = currentPassengers;
+    }
+
+    async function loadRideCost(token, rideId) {
+        const fareInfoEl = document.getElementById('fare-info');
+        const fareAmountEl = document.getElementById('fare-total-amount');
+        const fareListEl = document.getElementById('fare-breakdown-list');
+
+        try {
+            const params = new URLSearchParams({ rideId });
+
+            const response = await fetch(`/rides/cost?${params.toString()}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            const rawText = await response.text();
+            console.log('GET /rides/cost →', response.status, rawText);
+
+            if (!response.ok) {
+                if (fareInfoEl) {
+                    fareInfoEl.textContent = rawText || 'Failed to fetch fare.';
+                }
+                if (fareAmountEl) {
+                    fareAmountEl.textContent = '—';
+                }
+                return;
+            }
+
+            let costMap;
+            try {
+                costMap = rawText ? JSON.parse(rawText) : null;
+            } catch {
+                costMap = null;
+            }
+
+            if (!costMap || typeof costMap !== 'object') {
+                if (fareInfoEl) {
+                    fareInfoEl.textContent = 'Could not parse fare details.';
+                }
+                if (fareAmountEl) {
+                    fareAmountEl.textContent = '—';
+                }
+                return;
+            }
+
+            if (fareInfoEl) {
+                fareInfoEl.textContent = 'Per-passenger settlement:';
+            }
+
+            if (fareListEl) {
+                fareListEl.innerHTML = '';
+                Object.entries(costMap).forEach(([name, amount]) => {
+                    const line = document.createElement('div');
+                    const signed = Number(amount) || 0;
+                    const direction = signed > 0 ? 'pays' : signed < 0 ? 'receives' : 'owes';
+                    const absVal = Math.abs(signed).toFixed(2);
+                    line.textContent = `${name} ${direction} ₹${absVal}`;
+                    fareListEl.appendChild(line);
+                });
+            }
+
+            const username = sessionStorage.getItem('username');
+            let myAmount = null;
+
+            if (username && Object.prototype.hasOwnProperty.call(costMap, username)) {
+                myAmount = Number(costMap[username]) || 0;
+            }
+
+            if (fareAmountEl) {
+                if (myAmount === null) {
+                    fareAmountEl.textContent = '—';
+                } else {
+                    const direction = myAmount > 0 ? 'Pay' : 'Receive';
+                    const absVal = Math.abs(myAmount).toFixed(2);
+                    fareAmountEl.textContent = `${direction} ₹${absVal}`;
+                }
+            }
+        } catch (err) {
+            console.error('Error fetching ride cost:', err);
+            if (fareInfoEl) {
+                fareInfoEl.textContent = 'Network error while fetching fare.';
+            }
+            if (fareAmountEl) {
+                fareAmountEl.textContent = '—';
+            }
+        }
+    }
+</script>
+</body>
+</html>

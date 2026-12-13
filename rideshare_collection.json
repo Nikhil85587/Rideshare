@@ -1,0 +1,449 @@
+{
+  "info": {
+    "_postman_id": "11111111-2222-3333-4444-555555555555",
+    "name": "Ride-Sharing Microservice API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection for the Ride-Sharing Microservice API (Authentication + Ride Management)."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "text",
+                  "description": "Unique username"
+                },
+                {
+                  "key": "email",
+                  "value": "",
+                  "type": "text",
+                  "description": "Valid email for OTP"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "text",
+                  "description": "Password (max 12 characters)"
+                },
+                {
+                  "key": "gender",
+                  "value": "",
+                  "type": "text",
+                  "description": "\"male\" or \"female\""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user and trigger OTP email."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}",
+                  "type": "text",
+                  "description": "User ID from registration"
+                },
+                {
+                  "key": "otp",
+                  "value": "",
+                  "type": "text",
+                  "description": "4-digit OTP from email"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/verify",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "verify"]
+            },
+            "description": "Verify the OTP sent to user's email and activate account."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "text",
+                  "description": "Registered username"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "text",
+                  "description": "User password"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with username and password to receive JWT token and userId."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/getdetailes?userId={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "getdetailes"],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{user_id}}",
+                  "description": "User ID"
+                }
+              ]
+            },
+            "description": "Fetch details of a specific user. Requires JWT token."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "text",
+                  "description": "Username to delete"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "text",
+                  "description": "Password for verification"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/deleteaccount",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "deleteaccount"]
+            },
+            "description": "Delete a user account with username and password verification."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ride Management",
+      "item": [
+        {
+          "name": "Create Ride",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "totalPassengers",
+                  "value": "",
+                  "type": "text",
+                  "description": "Max passengers (including driver)"
+                },
+                {
+                  "key": "fromlatitude",
+                  "value": "",
+                  "type": "text",
+                  "description": "Start latitude (-90 to 90)"
+                },
+                {
+                  "key": "fromlongitude",
+                  "value": "",
+                  "type": "text",
+                  "description": "Start longitude (-180 to 180)"
+                },
+                {
+                  "key": "tolatitude",
+                  "value": "",
+                  "type": "text",
+                  "description": "Destination latitude"
+                },
+                {
+                  "key": "tolongitude",
+                  "value": "",
+                  "type": "text",
+                  "description": "Destination longitude"
+                },
+                {
+                  "key": "model",
+                  "value": "",
+                  "type": "text",
+                  "description": "Car model from CSV (e.g. toyota_camry)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/rides/",
+              "host": ["{{base_url}}"],
+              "path": ["rides", ""]
+            },
+            "description": "Create a new ride as a driver."
+          },
+          "response": []
+        },
+        {
+          "name": "Find Available Rides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rides/find?fromlatitude=&fromlongitude=&tolatitude=&tolongitude=&safety=",
+              "host": ["{{base_url}}"],
+              "path": ["rides", "find"],
+              "query": [
+                {
+                  "key": "fromlatitude",
+                  "value": "",
+                  "description": "User's start latitude"
+                },
+                {
+                  "key": "fromlongitude",
+                  "value": "",
+                  "description": "User's start longitude"
+                },
+                {
+                  "key": "tolatitude",
+                  "value": "",
+                  "description": "User's destination latitude"
+                },
+                {
+                  "key": "tolongitude",
+                  "value": "",
+                  "description": "User's destination longitude"
+                },
+                {
+                  "key": "safety",
+                  "value": "",
+                  "description": "true for female-only rides filter; false otherwise"
+                }
+              ]
+            },
+            "description": "Search for available rides matching given route within 2.5km radius."
+          },
+          "response": []
+        },
+        {
+          "name": "Join Ride",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rides/add?rideId={{ride_id}}&fromlatitude=&fromlongitude=&tolatitude=&tolongitude=",
+              "host": ["{{base_url}}"],
+              "path": ["rides", "add"],
+              "query": [
+                {
+                  "key": "rideId",
+                  "value": "{{ride_id}}",
+                  "description": "ID of ride to join"
+                },
+                {
+                  "key": "fromlatitude",
+                  "value": "",
+                  "description": "Passenger's start latitude"
+                },
+                {
+                  "key": "fromlongitude",
+                  "value": "",
+                  "description": "Passenger's start longitude"
+                },
+                {
+                  "key": "tolatitude",
+                  "value": "",
+                  "description": "Passenger's destination latitude"
+                },
+                {
+                  "key": "tolongitude",
+                  "value": "",
+                  "description": "Passenger's destination longitude"
+                }
+              ]
+            },
+            "description": "Join an existing ride as a passenger."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Ride Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rides/?rideId={{ride_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rides", ""],
+              "query": [
+                {
+                  "key": "rideId",
+                  "value": "{{ride_id}}",
+                  "description": "Ride ID"
+                }
+              ]
+            },
+            "description": "Get details for a specific ride by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Rides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rides/mine",
+              "host": ["{{base_url}}"],
+              "path": ["rides", "mine"]
+            },
+            "description": "Return all rides where the authenticated user is a participant."
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Costs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rides/cost?rideId={{ride_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rides", "cost"],
+              "query": [
+                {
+                  "key": "rideId",
+                  "value": "{{ride_id}}",
+                  "description": "Ride ID"
+                }
+              ]
+            },
+            "description": "Calculate cost distribution for all participants in a ride."
+          },
+          "response": []
+        },
+        {
+          "name": "Complete Ride (Update Status)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rides/update/status?rideId={{ride_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["rides", "update", "status"],
+              "query": [
+                {
+                  "key": "rideId",
+                  "value": "{{ride_id}}",
+                  "description": "Ride ID"
+                }
+              ]
+            },
+            "description": "Mark a ride as completed (update ride status)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jwt_token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "ride_id",
+      "value": ""
+    }
+  ]
+}

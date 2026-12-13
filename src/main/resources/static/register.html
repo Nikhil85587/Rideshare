@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Sign Up</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles2.css" />
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="auth-left">
+        <div class="auth-inner">
+            <h1 class="title">Welcome!</h1>
+            <p class="subtitle">Create your Account</p>
+            <form class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label for="username">Name</label>
+                    <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your Name"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Password"
+                            required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <input
+                            type="text"
+                            id="gender"
+                            name="gender"
+                            placeholder="Gender"
+                    />
+                </div>
+
+                <button type="submit" class="btn-primary">Sign Up</button>
+
+                <p class="account-text">
+                    Already have an account?
+                    <a href="login.html" class="link-primary">Sign In</a>
+                </p>
+            </form>
+        </div>
+    </div>
+    <div class="auth-right"></div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('DOM loaded, setting up register listener');
+
+        const registerForm = document.getElementById('registerForm');
+        if (!registerForm) {
+            console.error('registerForm NOT FOUND');
+            alert('Form not found – check your HTML id="registerForm".');
+            return;
+        }
+
+        registerForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            console.log('Register form submitted');
+
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const gender = document.getElementById('gender').value.trim();
+            if (!username || !email || !password) {
+                alert('Please fill all required fields.');
+                return;
+            }
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('email', email);
+            formData.append('password', password);
+            formData.append('gender', gender);
+
+            try {
+                console.log('Sending POST /auth/register with body:', formData.toString());
+
+                const response = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData.toString()
+                });
+
+                const text = await response.text();
+                console.log('RAW REGISTER RESPONSE:', text, 'status:', response.status);
+
+                if (!response.ok) {
+                    alert(text || 'Registration failed');
+                    return;
+                }
+                let userId = null;
+                const match = text.match(/UserId\s*is:\s*(.+)/i);
+                console.log('Regex match result:', match);
+                if (match && match[1]) {
+                    userId = match[1].trim();
+                    sessionStorage.setItem('userId', userId);
+                    console.log('Saved userId in sessionStorage:', userId);
+                }
+
+                if (userId !== null) {
+                    alert(
+                        "Registration successful!"+
+                        "\nPlease check your email for OTP."
+                    );
+
+                    window.location.href = 'verify-otp.html';
+                } else {
+                    alert(text);
+                }
+
+            } catch (error) {
+                console.error('Error while calling register API:', error);
+                alert('Could not connect to server. Please try again.');
+            }
+        });
+    });
+</script>
+</body>
+</html>

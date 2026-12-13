@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Ride Status</title>
+    <link rel="stylesheet" href="css/rideStatus.css" />
+</head>
+<body>
+<div class="app">
+    <main class="content">
+        <header class="content__header">
+            <div>
+                <h1>Ride Status</h1>
+                <p class="content__subtitle">Waiting for other passengers to join…</p>
+            </div>
+        </header>
+
+        <section class="card">
+            <div class="ride-header">
+                <div>
+                    <div class="label">Ride ID</div>
+                    <div id="ride-id" class="value">—</div>
+                </div>
+                <div>
+                    <div class="label">Status</div>
+                    <div id="ride-status" class="badge badge--ongoing">Checking…</div>
+                </div>
+            </div>
+
+            <div class="ride-grid">
+                <div>
+                    <div class="label">From</div>
+                    <div id="ride-from" class="value">—</div>
+                </div>
+                <div>
+                    <div class="label">To</div>
+                    <div id="ride-to" class="value">—</div>
+                </div>
+                <div>
+                    <div class="label">Passengers</div>
+                    <div id="ride-passengers-count" class="value">0 / 0</div>
+                </div>
+            </div>
+
+            <div class="passenger-section">
+                <div class="label">Passengers</div>
+                <ul id="passenger-list" class="passenger-list">
+                    <li class="muted">No passengers yet…</li>
+                </ul>
+            </div>
+
+            <div class="complete-section" style="margin-top: 16px; text-align: right;">
+                <button id="completeRideBtn" class="btn-complete" style="display: none;">
+                    Mark Ride as Completed
+                </button>
+            </div>
+
+            <p id="poll-info" class="poll-info">Updating every 3 seconds…</p>
+        </section>
+    </main>
+</div>
+
+<script>
+    const POLL_INTERVAL_MS = 3000;
+    let pollTimer = null;
+
+    async function fetchRideStatus() {
+        const rideId = sessionStorage.getItem('currentRideId');
+
+        if (!rideId) {
+            alert('No current ride found. Create a ride first.');
+            window.location.href = 'CreateRide.html';
+            return;
+        }
+
+        const token = sessionStorage.getItem('jwtToken');
+        if (!token) {
+            alert('Session expired. Please login again.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        try {
+            const params = new URLSearchParams({ rideId: rideId });
+
+            const response = await fetch(`/rides/?${params.toString()}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            const rawText = await response.text();
+            if (!response.ok) {
+                console.error('Ride fetch failed:', rawText);
+                document.getElementById('poll-info').textContent =
+                    rawText || 'Error fetching ride. Retrying…';
+                return;
+            }
+
+            const ride = rawText ? JSON.parse(rawText) : null;
+            if (!ride) {
+                document.getElementById('poll-info').textContent =
+                    'Ride data missing. Retrying…';
+                return;
+            }
+
+            updateUI(ride);
+
+            const total = ride.totalPassengers || 0;
+            const current = Array.isArray(ride.users) ? ride.users.length : 0;
+            const statusUpper = (ride.status || '').toUpperCase();
+
+            if ((total > 0 && current >= total) || statusUpper === 'COMPLETED') {
+                clearInterval(pollTimer);
+                alert('Ride is now complete!');
+                window.location.href = 'ride_completed.html';
+            }
+
+        } catch (err) {
+            console.error(err);
+            document.getElementById('poll-info').textContent =
+                'Network error. Retrying…';
+        }
+    }
+
+    function updateUI(ride) {
+        document.getElementById('ride-id').textContent = ride.id || '—';
+
+        const statusEl = document.getElementById('ride-status');
+        const statusUpper = (ride.status || 'ONGOING').toUpperCase();
+
+        statusEl.textContent =
+            statusUpper === 'COMPLETED' ? 'Completed' : 'Ongoing';
+
+        statusEl.classList.remove('badge--ongoing', 'badge--completed');
+        statusEl.classList.add(
+            statusUpper === 'COMPLETED'
+                ? 'badge--completed'
+                : 'badge--ongoing'
+        );
+
+        const fromLoc = ride.from && ride.from[0];
+        const toLoc   = ride.to && ride.to[0];
+
+        document.getElementById('ride-from').textContent =
+            fromLoc ? `${fromLoc.latitude}, ${fromLoc.longitude}` : '—';
+
+        document.getElementById('ride-to').textContent =
+            toLoc ? `${toLoc.latitude}, ${toLoc.longitude}` : '—';
+
+        const total = ride.totalPassengers || 0;
+        const current = Array.isArray(ride.users) ? ride.users.length : 0;
+
+        document.getElementById('ride-passengers-count').textContent =
+            `${current} / ${total}`;
+
+        const ul = document.getElementById('passenger-list');
+        ul.innerHTML = '';
+
+        if (!ride.users || ride.users.length === 0) {
+            const li = document.createElement('li');
+            li.textContent = 'No passengers yet…';
+            li.className = 'muted';
+            ul.appendChild(li);
+        } else {
+            ride.users.forEach((userId, index) => {
+                const li = document.createElement('li');
+                li.textContent = `Passenger ${index + 1} (${userId})`;
+                ul.appendChild(li);
+            });
+        }
+
+        const completeBtn = document.getElementById('completeRideBtn');
+        const currentUserId = sessionStorage.getItem('userId');
+
+        const isOngoing = statusUpper === 'ONGOING';
+        const isFirstUser =
+            Array.isArray(ride.users) &&
+            ride.users.length > 0 &&
+            currentUserId &&
+            ride.users[0] === currentUserId;
+
+        if (completeBtn) {
+            if (isOngoing && isFirstUser) {
+                completeBtn.style.display = 'inline-flex';
+                completeBtn.disabled = false;
+            } else {
+                completeBtn.style.display = 'none';
+            }
+        }
+    }
+
+    async function completeRide() {
+        const rideId = sessionStorage.getItem('currentRideId');
+        const token = sessionStorage.getItem('jwtToken');
+
+        if (!rideId || !token) {
+            alert('Missing ride or session. Please login again.');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        try {
+            const params = new URLSearchParams({ rideId: rideId });
+
+            const response = await fetch(`/rides/update/status?${params.toString()}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            const text = await response.text();
+            if (!response.ok) {
+                alert(text || 'Failed to complete ride.');
+                return;
+            }
+
+            clearInterval(pollTimer);
+            alert('Ride marked as completed!');
+            window.location.href = 'ride_completed.html';
+        } catch (err) {
+            console.error('Error completing ride:', err);
+            alert('Network error while completing ride.');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const completeBtn = document.getElementById('completeRideBtn');
+        if (completeBtn) {
+            completeBtn.addEventListener('click', completeRide);
+        }
+
+        fetchRideStatus();
+        pollTimer = setInterval(fetchRideStatus, POLL_INTERVAL_MS);
+    });
+</script>
+</body>
+</html>

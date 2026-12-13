@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - RideShare</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+<div class="app">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">RideShare</div>
+
+        <nav class="nav-section">
+            <button class="nav-item active" id="navDashboard">Dashboard</button>
+            <button class="nav-item" id="navMyRides">My Rides</button>
+            <button class="nav-item" id="navDeleteAccount">Delete Account</button>
+        </nav>
+
+        <div class="logout-section">
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+        <div class="container">
+            <!-- Header with Profile -->
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1 id="welcomeTitle"></h1>
+                    <p>Enter your route and we’ll show recommended rides</p>
+                </div>
+
+                <div class="profile-section">
+                    <!-- Avatar uses first letter of username -->
+                    <div class="profile-icon" id="profileToggle">U</div>
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-header">
+                            <div class="profile-avatar" id="profileAvatar">U</div>
+                            <div class="profile-info">
+                                <h3 id="profileName">User Name</h3>
+                                <p id="profileEmail">user@example.com</p>
+                                <p id="profileGender">Gender</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="location-inputs">
+                <div class="location-inputs-header">
+                    <h2>Route Coordinates</h2>
+                    <span>We’ll use this to show better ride recommendations</span>
+                </div>
+
+                <div class="location-grid">
+                    <div class="location-input-group">
+                        <label for="fromLatitude">From Latitude</label>
+                        <input
+                                type="number"
+                                id="fromLatitude"
+                                name="fromLatitude"
+                                step="0.000001"
+                                placeholder="e.g. 12.971599">
+                    </div>
+
+                    <div class="location-input-group">
+                        <label for="fromLongitude">From Longitude</label>
+                        <input
+                                type="number"
+                                id="fromLongitude"
+                                name="fromLongitude"
+                                step="0.000001"
+                                placeholder="e.g. 77.594566">
+                    </div>
+
+                    <div class="location-input-group">
+                        <label for="toLatitude">To Latitude</label>
+                        <input
+                                type="number"
+                                id="toLatitude"
+                                name="toLatitude"
+                                step="0.000001"
+                                placeholder="e.g. 13.082680">
+                    </div>
+
+                    <div class="location-input-group">
+                        <label for="toLongitude">To Longitude</label>
+                        <input
+                                type="number"
+                                id="toLongitude"
+                                name="toLongitude"
+                                step="0.000001"
+                                placeholder="e.g. 80.270718">
+                    </div>
+                </div>
+                <div class="safety-toggle-wrapper" id="safetyToggleWrapper" style="display:none;">
+                    <label class="safety-toggle-label">
+                        <input type="checkbox" id="womenSafetyToggle" checked>
+                        <span class="safety-toggle-slider"></span>
+                        <span class="safety-toggle-text">Women safety preference</span>
+                    </label>
+                </div>
+
+                <div class="location-actions">
+                    <button class="btn-primary" id="findRidesBtn" type="button">Find Rides</button>
+                </div>
+
+                <p class="location-hint">
+                    Tip: You can send these values to your backend when fetching recommended rides.
+                </p>
+            </section>
+            <section class="rides-section">
+                <div class="section-header">
+                    <h2>Recommended Rides</h2>
+                </div>
+
+                <div class="rides-list" id="ridesList"></div>
+            </section>
+            <div class="create-ride-section">
+                <button class="create-ride-btn" id="createRideBtn">Create New Ride</button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const token = sessionStorage.getItem('jwtToken');
+        const userId = sessionStorage.getItem('userId');
+
+        if (!token || !userId) {
+            alert('Please login first.');
+            window.location.href = 'login.html';
+            return;
+        }
+        const welcomeTitle   = document.getElementById('welcomeTitle');
+        const profileName    = document.getElementById('profileName');
+        const profileEmail   = document.getElementById('profileEmail');
+        const profileGender  = document.getElementById('profileGender');
+        const profileAvatar  = document.getElementById('profileAvatar');
+        const profileIcon    = document.getElementById('profileToggle');
+        const safetyToggleWrapper = document.getElementById('safetyToggleWrapper');
+        const womenSafetyToggle   = document.getElementById('womenSafetyToggle');
+
+        (async () => {
+            try {
+                const params = new URLSearchParams({ userId: userId });
+                const response = await fetch(`/auth/getdetailes?${params.toString()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+
+                const raw = await response.text();
+                console.log('GET /auth/getdetailes →', response.status, raw);
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        alert('Session expired. Please login again.');
+                        sessionStorage.clear();
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    if (welcomeTitle) welcomeTitle.textContent = 'Hi, User';
+                    return;
+                }
+
+                const data = raw ? JSON.parse(raw) : {};
+                const username = data.username || 'User';
+                const email    = data.email   || 'Not provided';
+                const gender   = data.gender  || 'Not specified';
+                sessionStorage.setItem('username', username);
+                sessionStorage.setItem('email', email);
+                sessionStorage.setItem('gender', gender);
+                const genderLower = gender.toString().trim().toLowerCase();
+                const isFemale = (genderLower === 'female');
+                sessionStorage.setItem('isFemale', isFemale ? 'true' : 'false');
+                if (welcomeTitle) {
+                    welcomeTitle.textContent = `Hi, ${username}`;
+                }
+                if (profileName)   profileName.textContent   = username;
+                if (profileEmail)  profileEmail.textContent  = email;
+                if (profileGender) profileGender.textContent = gender;
+                const initial = username.trim().charAt(0).toUpperCase() || 'U';
+                if (profileAvatar) profileAvatar.textContent = initial;
+                if (profileIcon)   profileIcon.textContent   = initial;
+                if (safetyToggleWrapper) {
+                    safetyToggleWrapper.style.display = isFemale ? 'flex' : 'none';
+                }
+                if (isFemale && womenSafetyToggle) {
+                    womenSafetyToggle.checked = true;
+                }
+
+            } catch (err) {
+                console.error('Error fetching /auth/getdetailes:', err);
+                if (welcomeTitle) welcomeTitle.textContent = 'Hi, User';
+            }
+        })();
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                sessionStorage.clear();
+                window.location.href = 'login.html';
+            });
+        }
+        const createRideBtn = document.getElementById('createRideBtn');
+        if (createRideBtn) {
+            createRideBtn.addEventListener('click', () => {
+                window.location.href = 'CreateRide.html';
+            });
+        }
+        const findRidesBtn = document.getElementById('findRidesBtn');
+        if (findRidesBtn) {
+            findRidesBtn.addEventListener('click', async () => {
+                const fromLat = document.getElementById('fromLatitude').value;
+                const fromLong = document.getElementById('fromLongitude').value;
+                const toLat = document.getElementById('toLatitude').value;
+                const toLong = document.getElementById('toLongitude').value;
+                if (!fromLat || !fromLong || !toLat || !toLong) {
+                    alert("All coordinates required!");
+                    return;
+                }
+
+                sessionStorage.setItem('routeFromLat', fromLat);
+                sessionStorage.setItem('routeFromLong', fromLong);
+                sessionStorage.setItem('routeToLat', toLat);
+                sessionStorage.setItem('routeToLong', toLong);
+
+                const token = sessionStorage.getItem('jwtToken');
+                if (!token) {
+                    alert("Please login again.");
+                    window.location.href = "login.html";
+                    return;
+                }
+                const isFemale = sessionStorage.getItem('isFemale') === 'true';
+                let safety = false;
+                if (isFemale && womenSafetyToggle) {
+                    safety = womenSafetyToggle.checked;
+                }
+                const params = new URLSearchParams({
+                    fromlatitude: fromLat,
+                    fromlongitude: fromLong,
+                    tolatitude: toLat,
+                    tolongitude: toLong,
+                    safety: safety
+                });
+
+                const url = `/rides/find?${params.toString()}`;
+                console.log("GET →", url);
+
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    });
+
+                    const rawText = await response.text();
+                    console.log("find response:", response.status, rawText);
+
+                    if (!response.ok) {
+                        if (response.status === 401 || response.status === 403) {
+                            alert("Session expired. Please Login again.");
+                            sessionStorage.clear();
+                            window.location.href = "login.html";
+                            return;
+                        }
+                        alert("Error fetching rides");
+                        return;
+                    }
+
+                    const rides = rawText ? JSON.parse(rawText) : [];
+                    renderRides(rides);
+
+                } catch (err) {
+                    console.error("Error calling /rides/find:", err);
+                    alert("Failed to connect to server");
+                }
+            });
+        }
+        const profileToggle = document.getElementById('profileToggle');
+        const profileDropdown = document.getElementById('profileDropdown');
+        if (profileToggle && profileDropdown) {
+            profileToggle.addEventListener('click', () => {
+                profileDropdown.classList.toggle('active');
+            });
+            document.addEventListener('click', (e) => {
+                if (!profileDropdown.contains(e.target) && !profileToggle.contains(e.target)) {
+                    profileDropdown.classList.remove('active');
+                }
+            });
+        }
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        if (mobileMenuToggle && sidebar && overlay) {
+            mobileMenuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            });
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+        }
+        const navMyRides = document.getElementById('navMyRides');
+        if (navMyRides) {
+            navMyRides.addEventListener('click', () => {
+                window.location.href = 'myRides.html';
+            });
+        }
+        const navDeleteAccount = document.getElementById('navDeleteAccount');
+        if (navDeleteAccount) {
+            navDeleteAccount.addEventListener('click', () => {
+                window.location.href = 'delete-account.html';
+            });
+        }
+    });
+
+    function renderRides(rides) {
+        const ridesList = document.getElementById('ridesList');
+        ridesList.innerHTML = "";
+
+        if (!Array.isArray(rides) || rides.length === 0) {
+            ridesList.innerHTML = "<p>No rides found for this route.</p>";
+            return;
+        }
+
+        rides.forEach((ride) => {
+            const fromPoint = Array.isArray(ride.from) && ride.from.length > 0 ? ride.from[0] : {};
+            const toPoint   = Array.isArray(ride.to)   && ride.to.length > 0   ? ride.to[0]   : {};
+
+            const fromLat  = fromPoint.latitude  ?? "-";
+            const fromLong = fromPoint.longitude ?? "-";
+            const toLat    = toPoint.latitude    ?? "-";
+            const toLong   = toPoint.longitude   ?? "-";
+
+            const currentPassengers = Array.isArray(ride.users) ? ride.users.length : 0;
+            const totalPassengers   = ride.totalPassengers ?? 0;
+
+            const card = document.createElement("article");
+            card.className = "ride-card";
+            card.innerHTML = `
+                <div class="ride-details">
+                    <div class="ride-route">
+                        <p><strong>From:</strong> ${fromLat}, ${fromLong}</p>
+                        <p><strong>To:</strong> ${toLat}, ${toLong}</p>
+                    </div>
+                    <div class="ride-meta">
+                        <p><strong>Passengers:</strong> ${currentPassengers} / ${totalPassengers}</p>
+                    </div>
+                </div>
+                <div class="price-section">
+                    <button class="book-btn">Book Ride</button>
+                </div>
+            `;
+
+            card.querySelector(".book-btn").addEventListener("click", async () => {
+                const token = sessionStorage.getItem('jwtToken');
+                if (!token) {
+                    alert("Please login first.");
+                    window.location.href = "login.html";
+                    return;
+                }
+                const fromLatInput  = sessionStorage.getItem('routeFromLat');
+                const fromLongInput = sessionStorage.getItem('routeFromLong');
+                const toLatInput    = sessionStorage.getItem('routeToLat');
+                const toLongInput   = sessionStorage.getItem('routeToLong');
+
+                if (!fromLatInput || !fromLongInput || !toLatInput || !toLongInput) {
+                    alert("No route found. Please click Find Rides again.");
+                    return;
+                }
+                const rideId = ride.id || ride._id || ride.rideId;
+                if (!rideId) {
+                    alert("Cannot book this ride – rideId missing.");
+                    return;
+                }
+
+                const params = new URLSearchParams({
+                    rideId: rideId,
+                    fromlatitude: fromLatInput,
+                    fromlongitude: fromLongInput,
+                    tolatitude: toLatInput,
+                    tolongitude: toLongInput
+                });
+
+                try {
+                    const response = await fetch(`/rides/add?${params.toString()}`, {
+                        method: 'PUT',
+                        headers: { "Authorization": "Bearer " + token }
+                    });
+
+                    const text = await response.text();
+                    if (!response.ok) {
+                        alert(text || "Failed to join ride");
+                        return;
+                    }
+
+                    const updatedRide = text ? JSON.parse(text) : null;
+                    if (!updatedRide) {
+                        alert("Something went wrong while booking the ride.");
+                        return;
+                    }
+
+                    // store ride for next page
+                    const finalRideId = updatedRide.id || updatedRide._id || rideId;
+                    sessionStorage.setItem("currentRideId", finalRideId);
+
+                    const usersCount = Array.isArray(updatedRide.users) ? updatedRide.users.length : 0;
+                    const total      = updatedRide.totalPassengers ?? 0;
+                    const status     = (updatedRide.status || "").toLowerCase();
+
+                    if (status === "completed" || (total > 0 && usersCount >= total)) {
+                        window.location.href = "ride_completed.html";
+                    } else {
+                        window.location.href = "rideStatus.html";
+                    }
+
+                } catch (err) {
+                    console.error("Error calling /rides/add:", err);
+                    alert("Failed to connect to server while booking ride.");
+                }
+            });
+
+            ridesList.appendChild(card);
+        });
+    }
+</script>
+</body>
+</html>
